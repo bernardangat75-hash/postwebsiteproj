@@ -12,7 +12,7 @@ type Post = {
 
 export default function Home() {
 
-  const API_URL = "http://192.168.100.78:8080/posts";
+ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/posts";
 
   const [posts, setPosts] = useState<Post[]>([]);
   const [title, setTitle] = useState("");
