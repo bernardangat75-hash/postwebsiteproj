@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export const MAX_TITLE_LENGTH = 100;
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 export const PostFormSchema = z.object({
@@ -7,7 +8,7 @@ export const PostFormSchema = z.object({
     .string()
     .trim()
     .min(1, "Title is required.")
-    .max(100, "Title must be 100 characters or fewer."),
+    .max(MAX_TITLE_LENGTH, "Max character length exceeded."),
   content: z.string().trim().min(1, "Content is required."),
   imageFile: z
     .instanceof(File)

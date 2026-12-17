@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PostFormSchema } from "../types/post";
+import { MAX_TITLE_LENGTH, PostFormSchema } from "../types/post";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,6 @@ export default function PostForm({
             type="text"
             placeholder="Enter post title..."
             value={title}
-            maxLength={100}
             onChange={(e) => {
               setTitle(e.target.value);
               if (errors.title) {
@@ -89,9 +88,22 @@ export default function PostForm({
             }}
             className="bg-white text-black"
           />
-          {errors.title && (
-            <p className="text-sm font-medium text-red-700">{errors.title}</p>
-          )}
+          <div className="flex items-center justify-between gap-2">
+            {errors.title ? (
+              <p className="text-sm font-medium text-red-700">{errors.title}</p>
+            ) : (
+              <span />
+            )}
+            <span
+              className={`text-xs font-medium ${
+                title.trim().length > MAX_TITLE_LENGTH
+                  ? "text-red-700 font-bold"
+                  : "text-black/70"
+              }`}
+            >
+              {title.trim().length}/{MAX_TITLE_LENGTH}
+            </span>
+          </div>
         </div>
 
         {/* POST CONTENT */}
