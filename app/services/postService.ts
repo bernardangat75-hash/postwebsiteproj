@@ -1,6 +1,11 @@
+
 import { Post } from "../types/post";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/posts";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/posts";
+
+// Backend address without /posts
+const API_BASE_URL = API_URL.replace(/\/posts\/?$/, "");
 
 // GET POSTS
 export async function getPosts(): Promise<Post[]> {
@@ -18,7 +23,6 @@ export async function createPost(
   title: string,
   content: string
 ): Promise<Post> {
-
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -34,13 +38,33 @@ export async function createPost(
   return response.json();
 }
 
+// UPLOAD POST IMAGE
+export async function uploadPostImage(
+  id: number,
+  file: File
+): Promise<Post> {
+  const formData = new FormData();
+
+  formData.append("file", file);
+
+  const response = await fetch(`${API_URL}/${id}/image`, {
+    method: "POST",
+    body: formData
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to upload image");
+  }
+
+  return response.json();
+}
+
 // UPDATE POST
 export async function updatePost(
   id: number,
   title: string,
   content: string
 ): Promise<Post> {
-
   const response = await fetch(`${API_URL}/${id}`, {
     method: "PUT",
     headers: {
@@ -58,7 +82,6 @@ export async function updatePost(
 
 // DELETE POST
 export async function deletePost(id: number): Promise<void> {
-
   const response = await fetch(`${API_URL}/${id}`, {
     method: "DELETE"
   });
@@ -66,4 +89,13 @@ export async function deletePost(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete post");
   }
+}
+
+// GET IMAGE URL
+export function getPostImageUrl(imageUrl: string): string {
+  if (imageUrl.startsWith("http")) {
+    return imageUrl;
+  }
+
+  return `${API_BASE_URL}${imageUrl}`;
 }

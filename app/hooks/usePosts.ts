@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -7,24 +8,21 @@ import {
   getPosts as fetchPosts,
   createPost as addPost,
   updatePost as editPost,
-  deletePost as removePost
+  deletePost as removePost,
+  uploadPostImage
 } from "../services/postService";
 
 export function usePosts() {
-
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
 
   // GET POSTS
   async function loadPosts() {
-
     try {
       const data = await fetchPosts();
       setPosts(data);
-
     } catch (error) {
       console.error(error);
-
     } finally {
       setLoading(false);
     }
@@ -34,22 +32,33 @@ export function usePosts() {
     loadPosts();
   }, []);
 
-  // CREATE POST
-  async function addNewPost(title: string, content: string) {
+  // CREATE POST WITH OPTIONAL IMAGE
+  async function addNewPost(
+    title: string,
+    content: string,
+    imageFile?: File | null
+  ) {
+    let newPost = await addPost(title, content);
 
-    const newPost = await addPost(title, content);
+    if (imageFile) {
+      newPost = await uploadPostImage(newPost.id, imageFile);
+    }
 
     setPosts(previousPosts => [...previousPosts, newPost]);
   }
 
-  // UPDATE POST
+  // UPDATE POST WITH OPTIONAL NEW IMAGE
   async function updateExistingPost(
     id: number,
     title: string,
-    content: string
+    content: string,
+    imageFile?: File | null
   ) {
+    let updatedPost = await editPost(id, title, content);
 
-    const updatedPost = await editPost(id, title, content);
+    if (imageFile) {
+      updatedPost = await uploadPostImage(id, imageFile);
+    }
 
     setPosts(previousPosts =>
       previousPosts.map(post =>
@@ -60,7 +69,6 @@ export function usePosts() {
 
   // DELETE POST
   async function deleteExistingPost(id: number) {
-
     await removePost(id);
 
     setPosts(previousPosts =>
