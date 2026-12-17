@@ -24,7 +24,7 @@ export default function PostForm({
 
   return (
 
-    <div className="bg-white p-5 rounded-lg shadow mb-6">
+    <div className="bg-violet-700 p-5 rounded-lg shadow mb-6">
 
       <h2 className="text-xl font-bold mb-4 text-black">
         {editing ? "Edit Post" : "Create a Post"}
