@@ -1,50 +1,54 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
-import { Post } from "../types/post";
+import { useState, useEffect, useCallback } from "react";
+import { Post, PostFormSchema } from "../types/post";
 
 import {
   getPosts as fetchPosts,
   createPost as addPost,
   updatePost as editPost,
   deletePost as removePost,
-  uploadPostImage
+  uploadPostImage,
 } from "../services/postService";
 
 export function usePosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // GET POSTS
-  async function loadPosts() {
+  const loadPosts = useCallback(async () => {
     try {
+      setError(null);
       const data = await fetchPosts();
       setPosts(data);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "Failed to load posts");
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadPosts();
-  }, []);
+    void loadPosts();
+  }, [loadPosts]);
 
   // CREATE POST WITH OPTIONAL IMAGE
   async function addNewPost(
     title: string,
     content: string,
-    imageFile?: File | null
+    imageFile?: File | null,
   ) {
-    let newPost = await addPost(title, content);
+    const parsed = PostFormSchema.parse({ title, content, imageFile });
+    setError(null);
 
-    if (imageFile) {
-      newPost = await uploadPostImage(newPost.id, imageFile);
+    let newPost = await addPost(parsed.title, parsed.content);
+
+    if (parsed.imageFile) {
+      newPost = await uploadPostImage(newPost.id, parsed.imageFile);
     }
 
-    setPosts(previousPosts => [...previousPosts, newPost]);
+    setPosts((previousPosts) => [...previousPosts, newPost]);
   }
 
   // UPDATE POST WITH OPTIONAL NEW IMAGE
@@ -52,35 +56,36 @@ export function usePosts() {
     id: number,
     title: string,
     content: string,
-    imageFile?: File | null
+    imageFile?: File | null,
   ) {
-    let updatedPost = await editPost(id, title, content);
+    const parsed = PostFormSchema.parse({ title, content, imageFile });
+    setError(null);
 
-    if (imageFile) {
-      updatedPost = await uploadPostImage(id, imageFile);
+    let updatedPost = await editPost(id, parsed.title, parsed.content);
+
+    if (parsed.imageFile) {
+      updatedPost = await uploadPostImage(id, parsed.imageFile);
     }
 
-    setPosts(previousPosts =>
-      previousPosts.map(post =>
-        post.id === id ? updatedPost : post
-      )
+    setPosts((previousPosts) =>
+      previousPosts.map((post) => (post.id === id ? updatedPost : post)),
     );
   }
 
   // DELETE POST
   async function deleteExistingPost(id: number) {
+    setError(null);
     await removePost(id);
 
-    setPosts(previousPosts =>
-      previousPosts.filter(post => post.id !== id)
-    );
+    setPosts((previousPosts) => previousPosts.filter((post) => post.id !== id));
   }
 
   return {
     posts,
     loading,
+    error,
     addNewPost,
     updateExistingPost,
-    deleteExistingPost
+    deleteExistingPost,
   };
 }
