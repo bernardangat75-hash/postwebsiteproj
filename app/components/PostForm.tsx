@@ -1,4 +1,15 @@
+
 "use client";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type PostFormProps = {
   title: string;
@@ -23,48 +34,53 @@ export default function PostForm({
 }: PostFormProps) {
 
   return (
+    <Card className="bg-green-700 border-none shadow-lg mb-6">
+      
+      <CardHeader>
+        <CardTitle className="text-xl font-bold text-black">
+          {editing ? "Edit Post" : "Create a Post"}
+        </CardTitle>
+      </CardHeader>
 
-    <div className="bg-violet-700 p-5 rounded-lg shadow mb-6">
+      <CardContent className="space-y-3">
 
-      <h2 className="text-xl font-bold mb-4 text-black">
-        {editing ? "Edit Post" : "Create a Post"}
-      </h2>
+        <Input
+          type="text"
+          placeholder="Enter post title..."
+          value={title}
+          maxLength={100}
+          onChange={(e) => setTitle(e.target.value)}
+          className="bg-white text-black"
+        />
 
-      <input
-        type="text"
-        placeholder="Enter post title..."
-        value={title}
-        maxLength={100}
-        onChange={(e) => setTitle(e.target.value)}
-        className="w-full border p-3 rounded mb-3 text-black"
-      />
+        <Textarea
+          placeholder="What's on your mind?"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          className="bg-white text-black min-h-28"
+        />
 
-      <textarea
-        placeholder="What's on your mind?"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        className="w-full border p-3 rounded mb-3 text-black"
-      />
+        <div className="flex gap-2">
 
-      <button
-        onClick={onSubmit}
-        className="bg-blue-500 text-white px-5 py-2 rounded-lg border-2 border-blue-700 hover:bg-blue-600"
-      >
-        {editing ? "Update Post" : "Publish"}
-      </button>
+          <Button
+            onClick={onSubmit}
+            className="bg-blue-500 hover:bg-blue-600"
+          >
+            {editing ? "Update Post" : "Publish"}
+          </Button>
 
-      {editing && (
+          {editing && (
+            <Button
+              onClick={onCancel}
+              variant="secondary"
+            >
+              Cancel
+            </Button>
+          )}
 
-        <button
-          onClick={onCancel}
-          className="bg-gray-500 text-white px-5 py-2 rounded-lg ml-2 border-2 border-gray-700"
-        >
-          Cancel
-        </button>
+        </div>
 
-      )}
-
-    </div>
-
+      </CardContent>
+    </Card>
   );
 }
