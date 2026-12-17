@@ -1,4 +1,15 @@
+
 import type { Post } from "../types/post";
+
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardFooter
+} from "@/components/ui/card";
+
+import { Button } from "@/components/ui/button";
 
 type PostListProps = {
   posts: Post[];
@@ -14,55 +25,80 @@ export default function PostList({
 }: PostListProps) {
 
   return (
+    <div className="space-y-5">
 
-    <div>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-black">
+          All Posts
+        </h2>
 
-      <h2 className="text-xl font-bold mb-4 text-black">
-        All Posts ({posts.length})
-      </h2>
+        <span className="bg-blue-100 text-blue-700 px-4 py-1 rounded-full text-sm font-semibold">
+          {posts.length} Posts
+        </span>
+      </div>
 
-      {posts.map((post) => (
+      {posts.length === 0 ? (
 
-        <div
-          key={post.id}
-          className="bg-violet-700 p-5 rounded-lg shadow mb-4"
-        >
+        <Card className="border-dashed border-2">
+          <CardContent className="py-12 text-center">
+            <p className="text-gray-500 text-lg font-medium">
+              No posts available yet.
+            </p>
+            <p className="text-gray-400 text-sm mt-1">
+              Create your first post using the form above!
+            </p>
+          </CardContent>
+        </Card>
 
-          <h3 className="text-xl font-bold text-white mb-2">
-            {post.title}
-          </h3>
+      ) : (
 
-          <p className="mb-4 text-gray-700">
-            {post.content}
-          </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-          <button
-            onClick={() => onEdit(post)}
-            className="bg-yellow-500 text-white px-4 py-2 rounded-lg mr-2 border-2 border-yellow-700"
-          >
-            Edit
-          </button>
+          {posts.map((post) => (
 
-          <button
-            onClick={() => onDelete(post.id)}
-            className="bg-red-500 text-white px-4 py-2 rounded-lg border-2 border-red-700"
-          >
-            Delete
-          </button>
+            <Card
+              key={post.id}
+              className="bg-blue-800 border-none shadow-lg hover:shadow-xl transition-shadow"
+            >
+
+              <CardHeader>
+                <CardTitle className="text-xl font-bold text-white break-words">
+                  {post.title}
+                </CardTitle>
+              </CardHeader>
+
+              <CardContent>
+                <p className="text-yellow-100 whitespace-pre-wrap break-words">
+                  {post.content}
+                </p>
+              </CardContent>
+
+              <CardFooter className="flex gap-2">
+
+                <Button
+                  onClick={() => onEdit(post)}
+                  className="bg-yellow-500 hover:bg-yellow-600 text-white"
+                >
+                  Edit
+                </Button>
+
+                <Button
+                  onClick={() => onDelete(post.id)}
+                  variant="destructive"
+                >
+                  Delete
+                </Button>
+
+              </CardFooter>
+
+            </Card>
+
+          ))}
 
         </div>
-
-      ))}
-
-      {posts.length === 0 && (
-
-        <p className="text-gray-500 text-center">
-          No posts available yet.
-        </p>
 
       )}
 
     </div>
-
   );
 }

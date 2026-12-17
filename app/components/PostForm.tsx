@@ -34,7 +34,7 @@ export default function PostForm({
 }: PostFormProps) {
 
   return (
-    <Card className="bg-green-700 border-none shadow-lg mb-6">
+    <Card className="bg-yellow-300 border-none shadow-lg mb-6">
       
       <CardHeader>
         <CardTitle className="text-xl font-bold text-black">

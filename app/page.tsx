@@ -101,7 +101,7 @@ export default function Home() {
   // WEBSITE DESIGN
   return (
 
-    <main className="min-h-screen bg-gray-500 p-8">
+    <main className="min-h-screen bg-yellow-100 p-8">
 
       <div className="max-w-xl mx-auto">
 
