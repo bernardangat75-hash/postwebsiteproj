@@ -25,7 +25,7 @@ export default function PostList({
 
         <div
           key={post.id}
-          className="bg-white p-5 rounded-lg shadow mb-4"
+          className="bg-violet-700 p-5 rounded-lg shadow mb-4"
         >
 
           <h3 className="text-xl font-bold text-black mb-2">

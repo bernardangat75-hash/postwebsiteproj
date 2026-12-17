@@ -101,11 +101,11 @@ export default function Home() {
   // WEBSITE DESIGN
   return (
 
-    <main className="min-h-screen bg-gray-100 p-8">
+    <main className="min-h-screen bg-white p-8">
 
       <div className="max-w-xl mx-auto">
 
-        <h1 className="text-3xl font-bold mb-6 text-red-500">
+        <h1 className="text-3xl font-bold mb-6 text-violet-600">
           My Posts
         </h1>
 
