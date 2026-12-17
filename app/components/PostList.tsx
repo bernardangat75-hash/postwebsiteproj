@@ -61,7 +61,7 @@ export default function PostList({
 
             <Card
               key={post.id}
-              className="bg-blue-600 border-none shadow-lg hover:shadow-xl transition-shadow"
+              className="bg-blue-500 border-none shadow-lg hover:shadow-xl transition-shadow"
             >
 
               {/* POST TITLE */}

@@ -129,7 +129,7 @@ export default function Home() {
       <div className="max-w-3xl mx-auto">
 
         <h1 className="text-3xl font-bold mb-6 text-blue-600">
-          My Posts
+          MY POSTS
         </h1>
 
         <PostForm
