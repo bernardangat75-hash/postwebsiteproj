@@ -28,7 +28,7 @@ export default function PostList({
           className="bg-violet-700 p-5 rounded-lg shadow mb-4"
         >
 
-          <h3 className="text-xl font-bold text-black mb-2">
+          <h3 className="text-xl font-bold text-white mb-2">
             {post.title}
           </h3>
 
