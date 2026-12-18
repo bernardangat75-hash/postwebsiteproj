@@ -2,6 +2,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+
 import { Post, PostFormValues } from "./types/post";
 import { usePosts } from "./hooks/usePosts";
 
@@ -9,7 +11,13 @@ import PostForm from "./components/PostForm";
 import PostList from "./components/PostList";
 import { getPostImageUrl } from "./services/postService";
 
-export default function Home() {
+import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
+
+// POSTS DASHBOARD
+function PostsDashboard() {
+  const router = useRouter();
+
   const {
     posts,
     loading,
@@ -50,6 +58,16 @@ export default function Home() {
     (editingPost?.imageUrl
       ? getPostImageUrl(editingPost.imageUrl)
       : null);
+
+  // LOGOUT
+  function handleLogout() {
+    const confirmLogout = confirm("Are you sure you want to logout?");
+
+    if (confirmLogout) {
+      sessionStorage.removeItem("isLoggedIn");
+      router.replace("/login");
+    }
+  }
 
   // CLEAR FORM
   function clearForm() {
@@ -136,17 +154,28 @@ export default function Home() {
     <main className="min-h-screen bg-yellow-100 p-8">
       <div className="max-w-4xl mx-auto">
 
-        <h1 className="text-3xl font-bold mb-6 text-blue-600">
-          My Posts
-        </h1>
+        {/* HEADER */}
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-3xl font-bold text-blue-600">
+            My Posts
+          </h1>
+
+          <Button
+            onClick={handleLogout}
+            className="bg-blue-500 hover:bg-blue-600 text-white flex items-center gap-2"
+          >
+            <LogOut size={18} />
+            Logout
+          </Button>
+        </div>
 
         {/* POST FORM - REACT HOOK FORM */}
         <PostForm
           title={editingPost?.title || ""}
           content={editingPost?.content || ""}
           editing={editingId !== null}
-          setTitle={() => { }}
-          setContent={() => { }}
+          setTitle={() => {}}
+          setContent={() => {}}
           onSubmit={handleSubmit}
           onCancel={clearForm}
           imageFile={imageFile}
@@ -154,12 +183,14 @@ export default function Home() {
           imagePreview={imagePreview}
         />
 
+        {/* ERROR MESSAGE */}
         {error && (
           <p className="text-red-600 font-medium mb-4">
             {error}
           </p>
         )}
 
+        {/* POST LIST */}
         {loading ? (
           <p className="text-center text-gray-500">
             Loading posts...
@@ -177,4 +208,37 @@ export default function Home() {
       </div>
     </main>
   );
+}
+
+// HOMEPAGE LOGIN PROTECTION
+export default function Home() {
+  const router = useRouter();
+
+  const [authorized, setAuthorized] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    const isLoggedIn = sessionStorage.getItem("isLoggedIn");
+
+    if (isLoggedIn !== "true") {
+      router.replace("/login");
+    } else {
+      setAuthorized(true);
+    }
+
+    setChecking(false);
+  }, [router]);
+
+  // SHOW LOADING WHILE CHECKING LOGIN
+  if (checking || !authorized) {
+    return (
+      <main className="min-h-screen bg-yellow-100 flex items-center justify-center">
+        <p className="text-blue-700 font-semibold">
+          Checking login...
+        </p>
+      </main>
+    );
+  }
+
+  return <PostsDashboard />;
 }

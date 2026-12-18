@@ -1,185 +1,215 @@
+
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { registerUser } from "../services/authService";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card";
 
 import { Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
-    const router = useRouter();
+  const router = useRouter();
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    function handleRegister(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+  async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
 
-        if (password.length < 8) {
-            alert("Password must be at least 8 characters.");
-            return;
-        }
-
-        if (password !== confirmPassword) {
-            alert("Passwords do not match!");
-            return;
-        }
-
-        // Temporary frontend testing only.
-        alert("Registration form test successful!");
-
-        // Later, connect this to your Spring Boot backend.
-        router.push("/login");
+    if (username.trim().length < 3 || username.trim().length > 50) {
+      alert("Username must be 3 to 50 characters.");
+      return;
     }
 
-    return (
-        <main className="min-h-screen bg-yellow-100 flex items-center justify-center p-6">
+    if (password.length < 6) {
+      alert("Password must be at least 6 characters.");
+      return;
+    }
 
-            <Card className="w-full max-w-md bg-yellow-300 border-none shadow-xl">
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
 
-                <CardHeader className="text-center space-y-2">
-                    <CardTitle className="text-3xl font-bold text-blue-700">
-                        Create Account
-                    </CardTitle>
+    try {
+      setLoading(true);
 
-                    <p className="text-gray-700">
-                        Join our Post App today!
-                    </p>
-                </CardHeader>
+      const result = await registerUser({
+        username: username.trim(),
+        email: email.trim(),
+        password,
+      });
 
-                <CardContent>
-                    <form onSubmit={handleRegister} className="space-y-4">
+      alert(result.message);
 
-                        {/* USERNAME */}
-                        <div className="space-y-2">
-                            <Label htmlFor="username">Username</Label>
+      router.push("/login");
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Registration failed."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
-                            <Input
-                                id="username"
-                                type="text"
-                                placeholder="Enter your username"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                className="bg-white text-black"
-                                required
-                            />
-                        </div>
+  return (
+    <main className="min-h-screen bg-yellow-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-yellow-300 shadow-lg rounded-xl">
+        <CardHeader className="text-center">
+          <CardTitle className="text-3xl font-bold text-blue-700">
+            Create Account
+          </CardTitle>
 
-                        {/* EMAIL */}
-                        <div className="space-y-2">
-                            <Label htmlFor="email">Email Address</Label>
+          <p className="text-gray-700">
+            Register to get started
+          </p>
+        </CardHeader>
 
-                            <Input
-                                id="email"
-                                type="email"
-                                placeholder="Enter your email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                className="bg-white text-black"
-                                required
-                            />
-                        </div>
+        <CardContent>
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="username" className="text-black">
+                Username
+              </Label>
 
-                        {/* PASSWORD */}
-                        <div className="space-y-2">
-                            <Label htmlFor="password">Password</Label>
+              <Input
+                id="username"
+                type="text"
+                placeholder="Enter your username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="bg-white text-black"
+                required
+                minLength={3}
+                maxLength={50}
+              />
+            </div>
 
-                            <div className="relative">
-                                <Input
-                                    id="password"
-                                    type={showPassword ? "text" : "password"}
-                                    placeholder="Create a password"
-                                    value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
-                                    className="bg-white text-black pr-10"
-                                    required
-                                />
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-black">
+                Email Address
+              </Label>
 
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
-                                >
-                                    {showPassword ? (
-                                        <EyeOff size={20} />
-                                    ) : (
-                                        <Eye size={20} />
-                                    )}
-                                </button>
-                            </div>
-                        </div>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-white text-black"
+                required
+              />
+            </div>
 
-                        {/* CONFIRM PASSWORD */}
-                        <div className="space-y-2">
-                            <Label htmlFor="confirmPassword">
-                                Confirm Password
-                            </Label>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-black">
+                Password
+              </Label>
 
-                            <div className="relative">
-                                <Input
-                                    id="confirmPassword"
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    placeholder="Confirm your password"
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="bg-white text-black pr-10"
-                                    required
-                                />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-white text-black pr-10"
+                  required
+                  minLength={6}
+                />
 
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setShowConfirmPassword(!showConfirmPassword)
-                                    }
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
-                                >
-                                    {showConfirmPassword ? (
-                                        <EyeOff size={20} />
-                                    ) : (
-                                        <Eye size={20} />
-                                    )}
-                                </button>
-                            </div>
-                        </div>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} />
+                  ) : (
+                    <Eye size={20} />
+                  )}
+                </button>
+              </div>
+            </div>
 
-                        {/* REGISTER BUTTON */}
-                        <Button
-                            type="submit"
-                            className="w-full bg-blue-500 hover:bg-blue-600 text-white"
-                        >
-                            Create Account
-                        </Button>
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword" className="text-black">
+                Confirm Password
+              </Label>
 
-                        {/* LOGIN LINK */}
-                        <p className="text-center text-sm text-gray-700">
-                            Already have an account?{" "}
-                            <Link
-                                href="/login"
-                                className="font-bold text-blue-700 hover:underline"
-                            >
-                                Login here
-                            </Link>
-                        </p>
+              <div className="relative">
+                <Input
+                  id="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm your password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="bg-white text-black pr-10"
+                  required
+                />
 
-                    </form>
-                </CardContent>
-            </Card>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowConfirmPassword(!showConfirmPassword)
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
+                  aria-label={
+                    showConfirmPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={20} />
+                  ) : (
+                    <Eye size={20} />
+                  )}
+                </button>
+              </div>
+            </div>
 
-        </main>
-    );
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+            >
+              {loading ? "Registering..." : "Register"}
+            </Button>
+
+            <p className="text-center text-sm text-gray-700">
+              Already have an account?{" "}
+              <a
+                href="/login"
+                className="font-semibold text-blue-700 hover:underline"
+              >
+                Login here
+              </a>
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </main>
+  );
 }
