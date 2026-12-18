@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 export const MAX_TITLE_LENGTH = 100;
@@ -29,6 +30,7 @@ export const PostSchema = z.object({
   title: z.string(),
   content: z.string(),
   imageUrl: z.string().nullable().optional(),
+  votes: z.number().default(0),
 });
 
 export const PostsListSchema = z.array(PostSchema);

@@ -13,12 +13,14 @@ import { getPostImageUrl } from "./services/postService";
 
 export default function Home() {
   const {
-    posts,
-    loading,
-    addNewPost,
-    updateExistingPost,
-    deleteExistingPost
-  } = usePosts();
+  posts,
+  loading,
+  addNewPost,
+  updateExistingPost,
+  deleteExistingPost,
+  upvoteExistingPost,
+  downvoteExistingPost
+} = usePosts();
 
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
@@ -150,11 +152,13 @@ export default function Home() {
             Loading posts...
           </p>
         ) : (
-          <PostList
-            posts={posts}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
+         <PostList
+  posts={posts}
+  onEdit={handleEdit}
+  onDelete={handleDelete}
+  onUpvote={upvoteExistingPost}
+  onDownvote={downvoteExistingPost}
+/>
         )}
 
       </div>

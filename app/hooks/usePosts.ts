@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
@@ -9,6 +10,8 @@ import {
   updatePost as editPost,
   deletePost as removePost,
   uploadPostImage,
+  upvotePost as sendUpvote,
+  downvotePost as sendDownvote,
 } from "../services/postService";
 
 export function usePosts() {
@@ -80,6 +83,32 @@ export function usePosts() {
     setPosts((previousPosts) => previousPosts.filter((post) => post.id !== id));
   }
 
+  // UPVOTE POST
+  async function upvoteExistingPost(id: number) {
+    setError(null);
+
+    const updatedPost = await sendUpvote(id);
+
+    setPosts((previousPosts) =>
+      previousPosts.map((post) =>
+        post.id === id ? updatedPost : post,
+      ),
+    );
+  }
+
+  // DOWNVOTE POST
+  async function downvoteExistingPost(id: number) {
+    setError(null);
+
+    const updatedPost = await sendDownvote(id);
+
+    setPosts((previousPosts) =>
+      previousPosts.map((post) =>
+        post.id === id ? updatedPost : post,
+      ),
+    );
+  }
+
   return {
     posts,
     loading,
@@ -87,5 +116,7 @@ export function usePosts() {
     addNewPost,
     updateExistingPost,
     deleteExistingPost,
+    upvoteExistingPost,
+    downvoteExistingPost,
   };
 }

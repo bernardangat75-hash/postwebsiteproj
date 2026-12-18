@@ -1,3 +1,4 @@
+
 import { Post, PostsListSchema, PostSchema } from "../types/post";
 
 const API_URL =
@@ -40,7 +41,10 @@ export async function createPost(
 }
 
 // UPLOAD POST IMAGE
-export async function uploadPostImage(id: number, file: File): Promise<Post> {
+export async function uploadPostImage(
+  id: number,
+  file: File,
+): Promise<Post> {
   const formData = new FormData();
   formData.append("file", file);
 
@@ -88,6 +92,34 @@ export async function deletePost(id: number): Promise<void> {
   if (!response.ok) {
     throw new Error("Failed to delete post");
   }
+}
+
+// UPVOTE POST
+export async function upvotePost(id: number): Promise<Post> {
+  const response = await fetch(`${API_URL}/${id}/upvote`, {
+    method: "POST",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to upvote post");
+  }
+
+  const json = await response.json();
+  return PostSchema.parse(json);
+}
+
+// DOWNVOTE POST
+export async function downvotePost(id: number): Promise<Post> {
+  const response = await fetch(`${API_URL}/${id}/downvote`, {
+    method: "POST",
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to downvote post");
+  }
+
+  const json = await response.json();
+  return PostSchema.parse(json);
 }
 
 // GET IMAGE URL
