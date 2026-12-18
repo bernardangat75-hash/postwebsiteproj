@@ -33,7 +33,7 @@ export default function PostList({
 
             {/* POST HEADER */}
             <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold text-black">
+                <h2 className="text-2xl font-bold text-blue-600">
                     All Posts
                 </h2>
 

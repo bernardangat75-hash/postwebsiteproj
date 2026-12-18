@@ -2,37 +2,32 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-import { Post } from "./types/post";
+import { Post, PostFormValues } from "./types/post";
 import { usePosts } from "./hooks/usePosts";
 
 import PostForm from "./components/PostForm";
 import PostList from "./components/PostList";
-
 import { getPostImageUrl } from "./services/postService";
 
 export default function Home() {
   const {
-  posts,
-  loading,
-  addNewPost,
-  updateExistingPost,
-  deleteExistingPost,
-  upvoteExistingPost,
-  downvoteExistingPost
-} = usePosts();
-
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+    posts,
+    loading,
+    error,
+    addNewPost,
+    updateExistingPost,
+    deleteExistingPost,
+    upvoteExistingPost,
+    downvoteExistingPost,
+  } = usePosts();
 
   const [editingId, setEditingId] = useState<number | null>(null);
-
-  // SELECTED IMAGE
   const [imageFile, setImageFile] = useState<File | null>(null);
+
+  // IMAGE PREVIEW
   const [selectedImagePreview, setSelectedImagePreview] =
     useState<string | null>(null);
 
-  // CREATE IMAGE PREVIEW
   useEffect(() => {
     if (!imageFile) {
       setSelectedImagePreview(null);
@@ -45,62 +40,55 @@ export default function Home() {
     return () => URL.revokeObjectURL(previewUrl);
   }, [imageFile]);
 
-  // GET CURRENT EDITING POST
-  const editingPost = posts.find(post => post.id === editingId);
+  // FIND POST BEING EDITED
+  const editingPost = posts.find(
+    (post) => post.id === editingId
+  );
 
-  const imagePreview = selectedImagePreview ||
+  const imagePreview =
+    selectedImagePreview ||
     (editingPost?.imageUrl
       ? getPostImageUrl(editingPost.imageUrl)
       : null);
 
   // CLEAR FORM
   function clearForm() {
-    setTitle("");
-    setContent("");
-    setImageFile(null);
     setEditingId(null);
+    setImageFile(null);
   }
 
-  // CREATE / UPDATE
-  async function handleSubmit() {
-    if (title.trim() === "" || content.trim() === "") {
-      alert("Please enter a title and content.");
-      return;
-    }
-
+  // CREATE OR UPDATE POST
+  async function handleSubmit(data: PostFormValues) {
     try {
       if (editingId !== null) {
         await updateExistingPost(
           editingId,
-          title,
-          content,
-          imageFile
+          data.title,
+          data.content,
+          data.imageFile
         );
 
         alert("Post updated successfully!");
       } else {
         await addNewPost(
-          title,
-          content,
-          imageFile
+          data.title,
+          data.content,
+          data.imageFile
         );
 
         alert("Post created successfully!");
       }
 
       clearForm();
-
     } catch (error) {
       console.error(error);
       alert("Something went wrong.");
     }
   }
 
-  // SELECT POST FOR EDITING
+  // EDIT POST
   function handleEdit(post: Post) {
     setEditingId(post.id);
-    setTitle(post.title);
-    setContent(post.content);
     setImageFile(null);
   }
 
@@ -118,28 +106,47 @@ export default function Home() {
       }
 
       alert("Post deleted successfully!");
-
     } catch (error) {
       console.error(error);
       alert("Unable to delete post.");
     }
   }
 
+  // UPVOTE
+  async function handleUpvote(id: number) {
+    try {
+      await upvoteExistingPost(id);
+    } catch (error) {
+      console.error(error);
+      alert("Unable to upvote post.");
+    }
+  }
+
+  // DOWNVOTE
+  async function handleDownvote(id: number) {
+    try {
+      await downvoteExistingPost(id);
+    } catch (error) {
+      console.error(error);
+      alert("Unable to downvote post.");
+    }
+  }
+
   return (
     <main className="min-h-screen bg-yellow-100 p-8">
-
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
 
         <h1 className="text-3xl font-bold mb-6 text-blue-600">
-          MY POSTS
+          My Posts
         </h1>
 
+        {/* POST FORM - REACT HOOK FORM */}
         <PostForm
-          title={title}
-          content={content}
+          title={editingPost?.title || ""}
+          content={editingPost?.content || ""}
           editing={editingId !== null}
-          setTitle={setTitle}
-          setContent={setContent}
+          setTitle={() => { }}
+          setContent={() => { }}
           onSubmit={handleSubmit}
           onCancel={clearForm}
           imageFile={imageFile}
@@ -147,18 +154,24 @@ export default function Home() {
           imagePreview={imagePreview}
         />
 
+        {error && (
+          <p className="text-red-600 font-medium mb-4">
+            {error}
+          </p>
+        )}
+
         {loading ? (
           <p className="text-center text-gray-500">
             Loading posts...
           </p>
         ) : (
-         <PostList
-  posts={posts}
-  onEdit={handleEdit}
-  onDelete={handleDelete}
-  onUpvote={upvoteExistingPost}
-  onDownvote={downvoteExistingPost}
-/>
+          <PostList
+            posts={posts}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onUpvote={handleUpvote}
+            onDownvote={handleDownvote}
+          />
         )}
 
       </div>
